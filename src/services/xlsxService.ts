@@ -16,11 +16,11 @@ export function exportToXLSX(data: CalculationData, filename = 'calculation_expo
   rows[2] = ['', 'QUALITY', 'QTY', 'RATE', 'AMOUNT', '', 'QUALITY', 'QTY', 'RATE', 'AMOUNT'];
 
   // Data rows
-  const maxProducts = Math.max(data.partA.products.length, data.partB.products.length);
+  const maxProducts = Math.max(data.partA75.products.length, data.partB.products.length);
   let currentRow = 3;
 
   for (let i = 0; i < maxProducts; i++) {
-    const pa = data.partA.products[i];
+    const pa = data.partA75.products[i];
     const pb = data.partB.products[i];
     
     // Rows 4..
@@ -83,10 +83,10 @@ export function exportToXLSX(data: CalculationData, filename = 'calculation_expo
   currentRow++;
 
   const recoverStartRow = currentRow + 1;
-  const maxRecover = Math.max(data.partA.recovery.length, data.partB.recovery.length);
+  const maxRecover = Math.max(data.partA75.recovery.length, data.partB.recovery.length);
 
   for (let i = 0; i < maxRecover; i++) {
-    const par = data.partA.recovery[i];
+    const par = data.partA75.recovery[i];
     const pbr = data.partB.recovery[i];
     const excelRow = currentRow + 1;
 
@@ -165,7 +165,7 @@ export function exportToXLSX(data: CalculationData, filename = 'calculation_expo
   rows[currentRow] = [
     '',
     'REAL OUT PUT',
-    data.partA.realOutput !== null ? data.partA.realOutput : '',
+    data.partA75.realOutput !== null ? data.partA75.realOutput : '',
     '',
     '',
     '',
@@ -228,8 +228,8 @@ export async function parseXLSX(file: File): Promise<CalculationData> {
   const partBProducts: ProductRow[] = [];
   const partARecovery: ProductRow[] = [];
   const partBRecovery: ProductRow[] = [];
-  let partARealOutput: number | null = 1426;
-  let partBRealOutput: number | null = 1714.5;
+  let partARealOutput: number | null = 0;
+  let partBRealOutput: number | null = 0;
 
   let mode: 'products' | 'recover' | 'summary' = 'products';
 
@@ -295,11 +295,21 @@ export async function parseXLSX(file: File): Promise<CalculationData> {
     }
   }
 
+  const products75 = partAProducts.length
+    ? partAProducts.filter((p) => p.quality !== 'PAINT PASS' && p.quality !== 'OPA')
+    : BASELINE_CALCULATION_DATA.partA75.products;
+  const products55 = partAProducts.length ? partAProducts : BASELINE_CALCULATION_DATA.partA55.products;
+
   return {
     title: file.name.replace(/\.[^/.]+$/, ''),
-    partA: {
-      products: partAProducts.length ? partAProducts : BASELINE_CALCULATION_DATA.partA.products,
-      recovery: partARecovery.length ? partARecovery : BASELINE_CALCULATION_DATA.partA.recovery,
+    partA75: {
+      products: products75,
+      recovery: partARecovery.length ? partARecovery : BASELINE_CALCULATION_DATA.partA75.recovery,
+      realOutput: partARealOutput,
+    },
+    partA55: {
+      products: products55,
+      recovery: partARecovery.length ? partARecovery : BASELINE_CALCULATION_DATA.partA55.recovery,
       realOutput: partARealOutput,
     },
     partB: {

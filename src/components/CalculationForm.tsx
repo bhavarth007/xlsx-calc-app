@@ -51,7 +51,7 @@ export const CalculationForm: React.FC = () => {
 
   // Generic Row Update Handler for Products
   const handleUpdateRow = (
-    partKey: 'partA' | 'partB',
+    partKey: 'partA75' | 'partA55' | 'partB',
     sectionKey: 'products' | 'recovery',
     id: string,
     field: 'quality' | 'qty' | 'rate',
@@ -76,7 +76,7 @@ export const CalculationForm: React.FC = () => {
   };
 
   // Add Dynamic Product Row Handler
-  const handleAddRow = (partKey: 'partA' | 'partB', sectionKey: 'products' | 'recovery') => {
+  const handleAddRow = (partKey: 'partA75' | 'partA55' | 'partB', sectionKey: 'products' | 'recovery') => {
     setData((prev) => {
       const partState = prev[partKey];
       const newRow: ProductRow = {
@@ -96,7 +96,7 @@ export const CalculationForm: React.FC = () => {
   };
 
   // Delete Product Row Handler
-  const handleDeleteRow = (partKey: 'partA' | 'partB', sectionKey: 'products' | 'recovery', id: string) => {
+  const handleDeleteRow = (partKey: 'partA75' | 'partA55' | 'partB', sectionKey: 'products' | 'recovery', id: string) => {
     setData((prev) => {
       const partState = prev[partKey];
       return {
@@ -110,7 +110,7 @@ export const CalculationForm: React.FC = () => {
   };
 
   // Real Output Input Handler
-  const handleUpdateRealOutput = (partKey: 'partA' | 'partB', value: number | null) => {
+  const handleUpdateRealOutput = (partKey: 'partA75' | 'partA55' | 'partB', value: number | null) => {
     setData((prev) => ({
       ...prev,
       [partKey]: {
@@ -136,8 +136,9 @@ export const CalculationForm: React.FC = () => {
     exportToPDF(data, result);
   };
 
-  // Round up Final Net Rate to whole number formatted with .00
-  const roundedNetRate = Math.round(result.netRate);
+  // Round up Final Net Rates to whole numbers formatted with .00
+  const roundedNetRate75 = Math.round(result.netRate75);
+  const roundedNetRate55 = Math.round(result.netRate55);
 
   return (
     <div className="container">
@@ -188,40 +189,166 @@ export const CalculationForm: React.FC = () => {
       {/* Main Single-Page Calculation Form Grid & Summary */}
       <main className="form-grid-wrapper">
         <div className="form-grid">
-          {/* PART A COLUMN */}
-          <section className="part-card part-a">
-            <div className="part-header">
-              <h2 className="part-title">PART A</h2>
-            </div>
+          {/* PART A COLUMN (Contains Part A 75% & Part A 55%) */}
+          <div className="part-column-stack" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {/* PART A 75% SECTION */}
+            <section className="part-card part-a">
+              <div className="part-header">
+                <h2 className="part-title">PART A 75%</h2>
+              </div>
 
-            {/* Part A Main Products Table (Editable only in Edit Mode) */}
-            <ProductTable
-              title="Part A Products"
-              rows={data.partA.products}
-              amounts={result.partA.productAmounts}
-              totalQty={result.partA.totalQty}
-              totalAmount={result.partA.totalAmount}
-              onUpdateRow={(id, field, val) => handleUpdateRow('partA', 'products', id, field, val)}
-              onAddRow={() => handleAddRow('partA', 'products')}
-              onDeleteRow={(id) => handleDeleteRow('partA', 'products', id)}
-              isEditable={isEditMode}
-              canAddDelete={isEditMode}
-            />
+              {/* Part A 75% Main Products Table */}
+              <ProductTable
+                title=""
+                rows={data.partA75.products}
+                amounts={result.partA75.productAmounts}
+                totalQty={result.partA75.totalQty}
+                totalAmount={result.partA75.totalAmount}
+                onUpdateRow={(id, field, val) => handleUpdateRow('partA75', 'products', id, field, val)}
+                onAddRow={() => handleAddRow('partA75', 'products')}
+                onDeleteRow={(id) => handleDeleteRow('partA75', 'products', id)}
+                isEditable={isEditMode}
+                canAddDelete={isEditMode}
+              />
 
-            {/* Part A Recover Table (Editable in Edit Mode) */}
-            <ProductTable
-              title="Part A Recover"
-              rows={data.partA.recovery}
-              amounts={result.partA.recoveryAmounts}
-              totalQty={result.partA.recoverTotalQty}
-              totalAmount={result.partA.recoverTotalAmount}
-              onUpdateRow={(id, field, val) => handleUpdateRow('partA', 'recovery', id, field, val)}
-              onAddRow={() => handleAddRow('partA', 'recovery')}
-              onDeleteRow={(id) => handleDeleteRow('partA', 'recovery', id)}
-              isEditable={isEditMode}
-              canAddDelete={isEditMode}
-            />
-          </section>
+              {/* Part A 75% Recover Table */}
+              <ProductTable
+                title="Part A 75% Recover"
+                rows={data.partA75.recovery}
+                amounts={result.partA75.recoveryAmounts}
+                totalQty={result.partA75.recoverTotalQty}
+                totalAmount={result.partA75.recoverTotalAmount}
+                onUpdateRow={(id, field, val) => handleUpdateRow('partA75', 'recovery', id, field, val)}
+                onAddRow={() => handleAddRow('partA75', 'recovery')}
+                onDeleteRow={(id) => handleDeleteRow('partA75', 'recovery', id)}
+                isEditable={isEditMode}
+                canAddDelete={isEditMode}
+              />
+
+              {/* Part A 75% Summary Inside Section */}
+              <div className="summary-card part-a" style={{ marginTop: '0.5rem', background: 'rgba(15, 23, 42, 0.6)' }}>
+                <div className="summary-card-title part-a-title">PART A 75% SUMMARY</div>
+                
+                <div className="metric-row">
+                  <span className="metric-label">OUT PUT QTY:</span>
+                  <span className="metric-val">{result.partA75.outputQty.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">OUT PUT AMOUNT:</span>
+                  <span className="metric-val">{result.partA75.outputAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">REAL OUT PUT:</span>
+                  {isEditMode ? (
+                    <input
+                      type="number"
+                      step="any"
+                      className="real-output-input"
+                      value={data.partA75.realOutput !== null && data.partA75.realOutput !== undefined ? data.partA75.realOutput : 0}
+                      placeholder="0"
+                      onChange={(e) =>
+                        handleUpdateRealOutput('partA75', e.target.value === '' ? 0 : parseFloat(e.target.value))
+                      }
+                    />
+                  ) : (
+                    <span className="metric-val highlight" style={{ fontFamily: 'var(--font-mono)' }}>
+                      {(data.partA75.realOutput ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  )}
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">LOSS:</span>
+                  <span className="metric-val" style={{ color: result.partA75.loss >= 0 ? '#10b981' : '#ef4444' }}>
+                    {result.partA75.loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">PART A 75% RATE:</span>
+                  <span className="metric-val highlight">{result.partA75.rate.toFixed(2)}</span>
+                </div>
+              </div>
+            </section>
+
+            {/* PART A 55% SECTION */}
+            <section className="part-card part-a">
+              <div className="part-header">
+                <h2 className="part-title">PART A 55%</h2>
+              </div>
+
+              {/* Part A 55% Main Products Table */}
+              <ProductTable
+                title=""
+                rows={data.partA55.products}
+                amounts={result.partA55.productAmounts}
+                totalQty={result.partA55.totalQty}
+                totalAmount={result.partA55.totalAmount}
+                onUpdateRow={(id, field, val) => handleUpdateRow('partA55', 'products', id, field, val)}
+                onAddRow={() => handleAddRow('partA55', 'products')}
+                onDeleteRow={(id) => handleDeleteRow('partA55', 'products', id)}
+                isEditable={isEditMode}
+                canAddDelete={isEditMode}
+              />
+
+              {/* Part A 55% Recover Table (rendered if items exist or in edit mode) */}
+              {(data.partA55.recovery.length > 0 || isEditMode) && (
+                <ProductTable
+                  title="Part A 55% Recover"
+                  rows={data.partA55.recovery}
+                  amounts={result.partA55.recoveryAmounts}
+                  totalQty={result.partA55.recoverTotalQty}
+                  totalAmount={result.partA55.recoverTotalAmount}
+                  onUpdateRow={(id, field, val) => handleUpdateRow('partA55', 'recovery', id, field, val)}
+                  onAddRow={() => handleAddRow('partA55', 'recovery')}
+                  onDeleteRow={(id) => handleDeleteRow('partA55', 'recovery', id)}
+                  isEditable={isEditMode}
+                  canAddDelete={isEditMode}
+                />
+              )}
+
+              {/* Part A 55% Summary Inside Section */}
+              <div className="summary-card part-a" style={{ marginTop: '0.5rem', background: 'rgba(15, 23, 42, 0.6)' }}>
+                <div className="summary-card-title part-a-title">PART A 55% SUMMARY</div>
+                
+                <div className="metric-row">
+                  <span className="metric-label">OUT PUT QTY:</span>
+                  <span className="metric-val">{result.partA55.outputQty.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">OUT PUT AMOUNT:</span>
+                  <span className="metric-val">{result.partA55.outputAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">REAL OUT PUT:</span>
+                  {isEditMode ? (
+                    <input
+                      type="number"
+                      step="any"
+                      className="real-output-input"
+                      value={data.partA55.realOutput !== null && data.partA55.realOutput !== undefined ? data.partA55.realOutput : 0}
+                      placeholder="0"
+                      onChange={(e) =>
+                        handleUpdateRealOutput('partA55', e.target.value === '' ? 0 : parseFloat(e.target.value))
+                      }
+                    />
+                  ) : (
+                    <span className="metric-val highlight" style={{ fontFamily: 'var(--font-mono)' }}>
+                      {(data.partA55.realOutput ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  )}
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">LOSS:</span>
+                  <span className="metric-val" style={{ color: result.partA55.loss >= 0 ? '#10b981' : '#ef4444' }}>
+                    {result.partA55.loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="metric-row">
+                  <span className="metric-label">PART A 55% RATE:</span>
+                  <span className="metric-val highlight">{result.partA55.rate.toFixed(2)}</span>
+                </div>
+              </div>
+            </section>
+          </div>
 
           {/* PART B COLUMN */}
           <section className="part-card part-b">
@@ -229,7 +356,7 @@ export const CalculationForm: React.FC = () => {
               <h2 className="part-title">PART B</h2>
             </div>
 
-            {/* Part B Main Products Table (Editable only in Edit Mode) */}
+            {/* Part B Main Products Table */}
             <ProductTable
               title="Part B Products"
               rows={data.partB.products}
@@ -243,7 +370,7 @@ export const CalculationForm: React.FC = () => {
               canAddDelete={isEditMode}
             />
 
-            {/* Part B Recover Table (Editable in Edit Mode) */}
+            {/* Part B Recover Table */}
             <ProductTable
               title="Part B Recover"
               rows={data.partB.recovery}
@@ -256,110 +383,80 @@ export const CalculationForm: React.FC = () => {
               isEditable={isEditMode}
               canAddDelete={isEditMode}
             />
+
+            {/* Part B Summary Inside Section */}
+            <div className="summary-card part-b" style={{ marginTop: '0.5rem', background: 'rgba(15, 23, 42, 0.6)' }}>
+              <div className="summary-card-title part-b-title">PART B SUMMARY</div>
+
+              <div className="metric-row">
+                <span className="metric-label">OUT PUT QTY:</span>
+                <span className="metric-val">{result.partB.outputQty.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">OUT PUT AMOUNT:</span>
+                <span className="metric-val">{result.partB.outputAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">REAL OUT PUT:</span>
+                {isEditMode ? (
+                  <input
+                    type="number"
+                    step="any"
+                    className="real-output-input"
+                    value={data.partB.realOutput !== null && data.partB.realOutput !== undefined ? data.partB.realOutput : 0}
+                    placeholder="0"
+                    onChange={(e) =>
+                      handleUpdateRealOutput('partB', e.target.value === '' ? 0 : parseFloat(e.target.value))
+                    }
+                  />
+                ) : (
+                  <span className="metric-val highlight" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {(data.partB.realOutput ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                )}
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">LOSS:</span>
+                <span className="metric-val" style={{ color: result.partB.loss >= 0 ? '#10b981' : '#ef4444' }}>
+                  {result.partB.loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">PART B RATE:</span>
+                <span className="metric-val highlight">{result.partB.rate.toFixed(2)}</span>
+              </div>
+            </div>
           </section>
         </div>
 
-        {/* SUMMARY OUTPUTS GRID: PART A SUMMARY (LEFT) & PART B SUMMARY (RIGHT) */}
-        <div className="summary-grid">
-          {/* Part A Summary Card */}
-          <div className="summary-card part-a">
-            <div className="summary-card-title part-a-title">PART A SUMMARY</div>
-            
-            <div className="metric-row">
-              <span className="metric-label">OUT PUT QTY (Total - Recover):</span>
-              <span className="metric-val">{result.partA.outputQty.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+        {/* FINAL NET RATE BANNERS FOR 75% AND 55% */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
+          <div className="net-rate-banner">
+            <div className="net-rate-info">
+              <div className="net-rate-title">
+                <Calculator size={20} /> FINAL NET RATE (75%)
+              </div>
+              <div className="net-rate-formula">
+                Formula: (PART A 75% RATE [{result.partA75.rate.toFixed(2)}] + PART B RATE [{result.partB.rate.toFixed(2)}]) / 2
+              </div>
             </div>
-            <div className="metric-row">
-              <span className="metric-label">OUT PUT AMOUNT (Total - Recover):</span>
-              <span className="metric-val">{result.partA.outputAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-            </div>
-            <div className="metric-row">
-              <span className="metric-label">REAL OUT PUT (User Input):</span>
-              {isEditMode ? (
-                <input
-                  type="number"
-                  step="any"
-                  className="real-output-input"
-                  value={data.partA.realOutput !== null ? data.partA.realOutput : ''}
-                  placeholder="0"
-                  onChange={(e) =>
-                    handleUpdateRealOutput('partA', e.target.value === '' ? null : parseFloat(e.target.value))
-                  }
-                />
-              ) : (
-                <span className="metric-val highlight" style={{ fontFamily: 'var(--font-mono)' }}>
-                  {data.partA.realOutput !== null ? data.partA.realOutput.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
-                </span>
-              )}
-            </div>
-            <div className="metric-row">
-              <span className="metric-label">LOSS (Output QTY - Real Output):</span>
-              <span className="metric-val" style={{ color: result.partA.loss >= 0 ? '#10b981' : '#ef4444' }}>
-                {result.partA.loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="metric-row">
-              <span className="metric-label">PART A RATE (Output Amount / Real Output):</span>
-              <span className="metric-val highlight">{result.partA.rate.toFixed(2)}</span>
+            <div className="net-rate-value-box">
+              {roundedNetRate75.toFixed(2)}
             </div>
           </div>
 
-          {/* Part B Summary Card */}
-          <div className="summary-card part-b">
-            <div className="summary-card-title part-b-title">PART B SUMMARY</div>
-
-            <div className="metric-row">
-              <span className="metric-label">OUT PUT QTY (Total - Recover):</span>
-              <span className="metric-val">{result.partB.outputQty.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+          <div className="net-rate-banner">
+            <div className="net-rate-info">
+              <div className="net-rate-title">
+                <Calculator size={20} /> FINAL NET RATE (55%)
+              </div>
+              <div className="net-rate-formula">
+                Formula: (PART A 55% RATE [{result.partA55.rate.toFixed(2)}] + PART B RATE [{result.partB.rate.toFixed(2)}]) / 2
+              </div>
             </div>
-            <div className="metric-row">
-              <span className="metric-label">OUT PUT AMOUNT (Total - Recover):</span>
-              <span className="metric-val">{result.partB.outputAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <div className="net-rate-value-box">
+              {roundedNetRate55.toFixed(2)}
             </div>
-            <div className="metric-row">
-              <span className="metric-label">REAL OUT PUT (User Input):</span>
-              {isEditMode ? (
-                <input
-                  type="number"
-                  step="any"
-                  className="real-output-input"
-                  value={data.partB.realOutput !== null ? data.partB.realOutput : ''}
-                  placeholder="0"
-                  onChange={(e) =>
-                    handleUpdateRealOutput('partB', e.target.value === '' ? null : parseFloat(e.target.value))
-                  }
-                />
-              ) : (
-                <span className="metric-val highlight" style={{ fontFamily: 'var(--font-mono)' }}>
-                  {data.partB.realOutput !== null ? data.partB.realOutput.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
-                </span>
-              )}
-            </div>
-            <div className="metric-row">
-              <span className="metric-label">LOSS (Output QTY - Real Output):</span>
-              <span className="metric-val" style={{ color: result.partB.loss >= 0 ? '#10b981' : '#ef4444' }}>
-                {result.partB.loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="metric-row">
-              <span className="metric-label">PART B RATE (Output Amount / Real Output):</span>
-              <span className="metric-val highlight">{result.partB.rate.toFixed(2)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* FINAL NET RATE BANNER */}
-        <div className="net-rate-banner">
-          <div className="net-rate-info">
-            <div className="net-rate-title">
-              <Calculator size={20} /> FINAL NET RATE
-            </div>
-            <div className="net-rate-formula">
-              Formula: (PART A RATE [{result.partA.rate.toFixed(2)}] + PART B RATE [{result.partB.rate.toFixed(2)}]) / 2
-            </div>
-          </div>
-          <div className="net-rate-value-box">
-            {roundedNetRate.toFixed(2)}
           </div>
         </div>
       </main>

@@ -8,8 +8,25 @@ export function loadCurrentCalculation(): CalculationData {
     const raw = localStorage.getItem(CURRENT_ACTIVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.partA && parsed.partB) {
-        return parsed;
+      if (parsed && parsed.partB) {
+        if (parsed.partA75 && parsed.partA55) {
+          return parsed;
+        }
+        if (parsed.partA) {
+          // Migrate legacy single Part A state
+          const legacyProducts = parsed.partA.products || [];
+          return {
+            ...parsed,
+            partA75: {
+              ...parsed.partA,
+              products: legacyProducts.filter((p: any) => p.quality !== 'PAINT PASS' && p.quality !== 'OPA'),
+            },
+            partA55: {
+              ...parsed.partA,
+              products: legacyProducts,
+            },
+          };
+        }
       }
     }
   } catch (err) {

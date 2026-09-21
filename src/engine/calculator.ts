@@ -1,4 +1,4 @@
-import { CalculationData, CalculationResult, PartState, ProductRow, SinglePartResult } from '../types/calculation';
+import { BASELINE_CALCULATION_DATA, CalculationData, CalculationResult, PartState, ProductRow, SinglePartResult } from '../types/calculation';
 
 /**
  * Calculates row AMOUNT = QTY * RATE.
@@ -50,16 +50,21 @@ export function calculatePart(partState: PartState): SinglePartResult {
 }
 
 /**
- * Calculates complete results for Part A, Part B, and Final Net Rate.
+ * Calculates complete results for Part A 75%, Part A 55%, Part B, and Net Rates.
  */
 export function calculateAll(data: CalculationData): CalculationResult {
-  const partA = calculatePart(data.partA);
-  const partB = calculatePart(data.partB);
-  const netRate = (partA.rate + partB.rate) / 2;
+  const partA75 = calculatePart(data.partA75 || BASELINE_CALCULATION_DATA.partA75);
+  const partA55 = calculatePart(data.partA55 || BASELINE_CALCULATION_DATA.partA55);
+  const partB = calculatePart(data.partB || BASELINE_CALCULATION_DATA.partB);
+
+  const netRate75 = (partA75.rate + partB.rate) / 2;
+  const netRate55 = (partA55.rate + partB.rate) / 2;
 
   return {
-    partA,
+    partA75,
+    partA55,
     partB,
-    netRate,
+    netRate75,
+    netRate55,
   };
 }

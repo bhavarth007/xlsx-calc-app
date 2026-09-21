@@ -16,7 +16,8 @@ export interface CalculationData {
   title: string;
   createdAt?: string;
   updatedAt?: string;
-  partA: PartState;
+  partA75: PartState;
+  partA55: PartState;
   partB: PartState;
 }
 
@@ -35,30 +36,39 @@ export interface SinglePartResult {
 }
 
 export interface CalculationResult {
-  partA: SinglePartResult;
+  partA75: SinglePartResult;
+  partA55: SinglePartResult;
   partB: SinglePartResult;
-  netRate: number;
+  netRate75: number;
+  netRate55: number;
 }
 
 export const BASELINE_CALCULATION_DATA: CalculationData = {
-  title: 'Calc Studio',
-  partA: {
+  title: 'Calculator',
+  partA75: {
     products: [
-      { id: 'pa-1', quality: 'WATER', qty: 1000, rate: null },
-      { id: 'pa-2', quality: 'CAUSTIC SODA', qty: 150, rate: 53 },
-      { id: 'pa-3', quality: 'BISPHINOL A', qty: 600, rate: 160 },
-      { id: 'pa-4', quality: 'TOLLUNE', qty: 520, rate: 108 },
-      { id: 'pa-5', quality: 'ECH', qty: 360, rate: 195 },
-      { id: 'pa-6', quality: 'ACITIC ACIDE', qty: 15, rate: 75 },
-      { id: 'pa-7', quality: 'PAINT PASS', qty: 500, rate: 62 },
-      { id: 'pa-8', quality: 'OPA', qty: 22.5, rate: 180 },
-      { id: 'pa-9', quality: 'NBA', qty: 66, rate: 150 },
+      { id: 'pa75-1', quality: 'WATER', qty: 1000, rate: null },
+      { id: 'pa75-2', quality: 'CAUSTIC SODA', qty: 150, rate: 53 },
+      { id: 'pa75-3', quality: 'BISPHINOL A', qty: 600, rate: 160 },
+      { id: 'pa75-4', quality: 'TOLLUNE', qty: 520, rate: 108 },
+      { id: 'pa75-5', quality: 'ECH', qty: 360, rate: 195 },
+      { id: 'pa75-6', quality: 'ACITIC ACIDE', qty: 15, rate: 75 },
+      { id: 'pa75-9', quality: 'NBA', qty: 66, rate: 150 },
     ],
     recovery: [
-      { id: 'par-1', quality: 'WATER', qty: 1378.65, rate: null },
-      { id: 'par-2', quality: 'TOLLUNE', qty: 350.85, rate: 108 },
+      { id: 'pa75r-1', quality: 'WATER', qty: 1378.65, rate: null },
+      { id: 'pa75r-2', quality: 'TOLLUNE', qty: 350.85, rate: 108 },
     ],
-    realOutput: 1426,
+    realOutput: 0,
+  },
+  partA55: {
+    products: [
+      { id: 'pa55-1', quality: 'PAINT PASS', qty: 500, rate: 62 },
+      { id: 'pa55-2', quality: 'OPA', qty: 22.5, rate: 180 },
+      { id: 'pa55-3', quality: 'Epoxy Resin 55%', qty: 0, rate: 0 },
+    ],
+    recovery: [],
+    realOutput: 0,
   },
   partB: {
     products: [
@@ -76,6 +86,6 @@ export const BASELINE_CALCULATION_DATA: CalculationData = {
       { id: 'pbr-1', quality: 'WATER', qty: 66.1, rate: null },
       { id: 'pbr-2', quality: 'NBA', qty: 392.5, rate: 150 },
     ],
-    realOutput: 1714.5,
+    realOutput: 0,
   },
 };

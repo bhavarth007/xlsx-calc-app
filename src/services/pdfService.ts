@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { CalculationData, CalculationResult } from '../types/calculation';
+import { CalculationData, CalculationResult, ProductRow } from '../types/calculation';
 
 export function exportToPDF(data: CalculationData, result: CalculationResult) {
   const doc = new jsPDF({
@@ -27,28 +27,27 @@ export function exportToPDF(data: CalculationData, result: CalculationResult) {
 
   let currentY = 26;
 
-  // Function to build side-by-side or stacked product tables
-  const buildProductRows = (products: typeof data.partA.products, amounts: number[]) => {
-    return products.map((p, i) => [
+  // Function to build product tables
+  const buildProductRows = (products: ProductRow[], amounts: number[]) => {
+    return (products || []).map((p, i) => [
       p.quality || '-',
-      p.qty !== null ? p.qty.toString() : '-',
-      p.rate !== null ? p.rate.toString() : '-',
+      p.qty !== null && p.qty !== undefined ? p.qty.toString() : '-',
+      p.rate !== null && p.rate !== undefined ? p.rate.toString() : '-',
       amounts[i] ? amounts[i].toFixed(2) : '0.00',
     ]);
   };
 
-  // Section 1: PART A
+  // Section 1: PART A 75% & PART B PRODUCTS
   doc.setTextColor(...accentColor);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('PART A PRODUCTS', 14, currentY);
-
+  doc.setFontSize(10);
+  doc.text('PART A 75% (Epoxy Resin 75%)', 14, currentY);
   doc.text('PART B PRODUCTS', 110, currentY);
 
   currentY += 3;
 
-  const partARows = buildProductRows(data.partA.products, result.partA.productAmounts);
-  partARows.push(['TOTAL', result.partA.totalQty.toString(), '', result.partA.totalAmount.toFixed(2)]);
+  const partA75Rows = buildProductRows(data.partA75.products, result.partA75.productAmounts);
+  partA75Rows.push(['TOTAL', result.partA75.totalQty.toString(), '', result.partA75.totalAmount.toFixed(2)]);
 
   const partBRows = buildProductRows(data.partB.products, result.partB.productAmounts);
   partBRows.push(['TOTAL', result.partB.totalQty.toString(), '', result.partB.totalAmount.toFixed(2)]);
@@ -57,14 +56,14 @@ export function exportToPDF(data: CalculationData, result: CalculationResult) {
     startY: currentY,
     margin: { left: 14, right: 108 },
     head: [['QUALITY', 'QTY', 'RATE', 'AMOUNT']],
-    body: partARows,
+    body: partA75Rows,
     theme: 'grid',
     headStyles: { fillColor: primaryColor, textColor: 255, fontStyle: 'bold', fontSize: 8 },
     styles: { fontSize: 7.5, cellPadding: 1.5 },
     columnStyles: { 0: { cellWidth: 35 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
   });
 
-  const partAFinalY = (doc as any).lastAutoTable.finalY;
+  const partA75FinalY = (doc as any).lastAutoTable.finalY;
 
   autoTable(doc, {
     startY: currentY,
@@ -78,19 +77,43 @@ export function exportToPDF(data: CalculationData, result: CalculationResult) {
   });
 
   const partBFinalY = (doc as any).lastAutoTable.finalY;
-  currentY = Math.max(partAFinalY, partBFinalY) + 6;
+  currentY = Math.max(partA75FinalY, partBFinalY) + 6;
 
-  // Section 2: RECOVER SECTIONS
+  // Section 2: PART A 55% PRODUCTS
   doc.setTextColor(...accentColor);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('PART A RECOVER', 14, currentY);
+  doc.setFontSize(10);
+  doc.text('PART A 55% (Epoxy Resin 55%)', 14, currentY);
+
+  currentY += 3;
+
+  const partA55Rows = buildProductRows(data.partA55.products, result.partA55.productAmounts);
+  partA55Rows.push(['TOTAL', result.partA55.totalQty.toString(), '', result.partA55.totalAmount.toFixed(2)]);
+
+  autoTable(doc, {
+    startY: currentY,
+    margin: { left: 14, right: 108 },
+    head: [['QUALITY', 'QTY', 'RATE', 'AMOUNT']],
+    body: partA55Rows,
+    theme: 'grid',
+    headStyles: { fillColor: primaryColor, textColor: 255, fontStyle: 'bold', fontSize: 8 },
+    styles: { fontSize: 7.5, cellPadding: 1.5 },
+    columnStyles: { 0: { cellWidth: 35 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+  });
+
+  currentY = (doc as any).lastAutoTable.finalY + 6;
+
+  // Section 3: RECOVER SECTIONS
+  doc.setTextColor(...accentColor);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('PART A RECOVER (75% / 55%)', 14, currentY);
   doc.text('PART B RECOVER', 110, currentY);
 
   currentY += 3;
 
-  const partARecoverRows = buildProductRows(data.partA.recovery, result.partA.recoveryAmounts);
-  partARecoverRows.push(['TOTAL', result.partA.recoverTotalQty.toString(), '', result.partA.recoverTotalAmount.toFixed(2)]);
+  const partARecoverRows = buildProductRows(data.partA75.recovery, result.partA75.recoveryAmounts);
+  partARecoverRows.push(['TOTAL', result.partA75.recoverTotalQty.toString(), '', result.partA75.recoverTotalAmount.toFixed(2)]);
 
   const partBRecoverRows = buildProductRows(data.partB.recovery, result.partB.recoveryAmounts);
   partBRecoverRows.push(['TOTAL', result.partB.recoverTotalQty.toString(), '', result.partB.recoverTotalAmount.toFixed(2)]);
@@ -122,7 +145,7 @@ export function exportToPDF(data: CalculationData, result: CalculationResult) {
   const recoverBFinalY = (doc as any).lastAutoTable.finalY;
   currentY = Math.max(recoverAFinalY, recoverBFinalY) + 8;
 
-  // Section 3: SUMMARY & RATES TABLE
+  // Section 4: SUMMARY & RATES TABLE
   doc.setTextColor(...primaryColor);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
@@ -131,39 +154,45 @@ export function exportToPDF(data: CalculationData, result: CalculationResult) {
   currentY += 4;
 
   const summaryBody = [
-    ['OUT PUT QTY', result.partA.outputQty.toFixed(2), result.partB.outputQty.toFixed(2)],
-    ['OUT PUT AMOUNT', result.partA.outputAmount.toFixed(2), result.partB.outputAmount.toFixed(2)],
-    ['REAL OUT PUT', result.partA.realOutput.toFixed(2), result.partB.realOutput.toFixed(2)],
-    ['LOSS', result.partA.loss.toFixed(2), result.partB.loss.toFixed(2)],
-    ['CALCULATED RATE', result.partA.rate.toFixed(2), result.partB.rate.toFixed(2)],
+    ['OUT PUT QTY', result.partA75.outputQty.toFixed(2), result.partA55.outputQty.toFixed(2), result.partB.outputQty.toFixed(2)],
+    ['OUT PUT AMOUNT', result.partA75.outputAmount.toFixed(2), result.partA55.outputAmount.toFixed(2), result.partB.outputAmount.toFixed(2)],
+    ['REAL OUT PUT', result.partA75.realOutput.toFixed(2), result.partA55.realOutput.toFixed(2), result.partB.realOutput.toFixed(2)],
+    ['LOSS', result.partA75.loss.toFixed(2), result.partA55.loss.toFixed(2), result.partB.loss.toFixed(2)],
+    ['CALCULATED RATE', result.partA75.rate.toFixed(2), result.partA55.rate.toFixed(2), result.partB.rate.toFixed(2)],
   ];
 
   autoTable(doc, {
     startY: currentY,
     margin: { left: 14, right: 14 },
-    head: [['METRIC', 'PART A', 'PART B']],
+    head: [['METRIC', 'PART A 75%', 'PART A 55%', 'PART B']],
     body: summaryBody,
     theme: 'striped',
     headStyles: { fillColor: primaryColor, textColor: 255, fontStyle: 'bold' },
     styles: { fontSize: 8.5, cellPadding: 2 },
-    columnStyles: { 0: { fontStyle: 'bold' }, 1: { halign: 'right' }, 2: { halign: 'right' } },
+    columnStyles: { 0: { fontStyle: 'bold' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
   });
 
   currentY = (doc as any).lastAutoTable.finalY + 8;
 
-  // FINAL NET RATE BANNER
-  const roundedNetRate = Math.round(result.netRate);
+  // FINAL NET RATE BANNERS
+  const roundedNetRate75 = Math.round(result.netRate75);
+  const roundedNetRate55 = Math.round(result.netRate55);
 
   doc.setFillColor(37, 99, 235);
-  doc.rect(14, currentY, 182, 16, 'F');
+  doc.rect(14, currentY, 88, 14, 'F');
+  doc.rect(108, currentY, 88, 14, 'F');
 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('FINAL NET RATE:', 20, currentY + 10.5);
+  doc.setFontSize(10);
+  doc.text('NET RATE (75%):', 18, currentY + 9);
+  doc.setFontSize(13);
+  doc.text(roundedNetRate75.toFixed(2), 96, currentY + 9, { align: 'right' });
 
-  doc.setFontSize(16);
-  doc.text(roundedNetRate.toFixed(2), 180, currentY + 10.5, { align: 'right' });
+  doc.setFontSize(10);
+  doc.text('NET RATE (55%):', 112, currentY + 9);
+  doc.setFontSize(13);
+  doc.text(roundedNetRate55.toFixed(2), 190, currentY + 9, { align: 'right' });
 
   doc.save(`${data.title || 'calculation_report'}.pdf`);
 }

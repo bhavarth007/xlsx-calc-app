@@ -29,14 +29,16 @@ export const ProductTable: React.FC<ProductTableProps> = ({
 }) => {
   return (
     <div className="table-container">
-      <div className="sub-header">
-        <span>{title}</span>
-        {canAddDelete && onAddRow && (
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onAddRow}>
-            <Plus size={14} /> Add Row
-          </button>
-        )}
-      </div>
+      {(title || (canAddDelete && onAddRow)) && (
+        <div className="sub-header" style={{ borderBottom: title ? undefined : 'none', marginBottom: title ? undefined : '0.2rem' }}>
+          <span>{title}</span>
+          {canAddDelete && onAddRow && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onAddRow}>
+              <Plus size={14} /> Add Row
+            </button>
+          )}
+        </div>
+      )}
 
       <table className="calc-table">
         <thead>
